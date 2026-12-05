@@ -1,0 +1,15 @@
+('Bank', '1', 'ET', '5', '1000') done in 35.6s
+('Bank', '4', 'ET', '5', '1000') done in 36.2s
+('Card', '2', 'ET', '5', '1000') done in 36.6s
+('LendingClub', '0', 'ET', '5', '1000') done in 40.1s
+('LendingClub', '3', 'ET', '5', '1000') done in 38.3s
+('Bank', '1', 'RF-L25', '5', '1000') done in 23.8s
+('Bank', '4', 'RF-L25', '5', '1000') done in 23.7s
+('Card', '2', 'RF-L25', '5', '1000') done in 27.8s
+('LendingClub', '0', 'RF-L25', '5', '1000') done in 25.7s
+('LendingClub', '3', 'RF-L25', '5', '1000') done in 28.4s
+('Bank', '1', 'MLP', '5', '1000') done in 150.0s
+('Bank', '4', 'MLP', '5', '1000') done in 143.9s
+('Card', '2', 'MLP', '5', '1000') done in 130.6s
+('LendingClub', '0', 'MLP', '5', '1000') done in 101.7s
+('LendingClub', '3', 'MLP', '5', '1000') done in 89.2s
