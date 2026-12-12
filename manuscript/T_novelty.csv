@@ -1,0 +1,10 @@
+Element,Status in prior literature,Assessment for this study
+Membership inference via shadow models / loss / confidence,"Established (Shokri et al., 2017; Yeom et al., 2018; Salem et al., 2019)",Not novel; used as baselines
+Likelihood-ratio attack and low-FPR reporting,"Established (Carlini et al., 2022a; Ye et al., 2022)",Not novel; applied here to exclusion ensembles with defense simulation in every shadow
+Partition ensembles with member exclusion,"Established (Jarin & Eshete, 2023; Tang et al., 2022)",Not novel; MCE is MIAShield's confidence heuristic
+"CDE, HCE, KLD exclusion signals",Introduced in the 2025 CIS545 course project (unpublished),"Prior collaborative work, not claimed as new here"
+Evaluation of exclusion heuristics on financial tabular data under LiRA,Not found in sources reviewed,New empirical evidence (version 1 used weaker attacks)
+Majority-class anchoring explanation and owner-exclusion measurement,Not found in sources reviewed,New explanation; post hoc account with a subsequent targeted test
+Granularity side channel of exact (oracle) exclusion,"General concern about observable constituent selection noted by Tang et al. (2022); specific lattice channel not found","New concrete instance and mitigation (output coarsening)"
+Symmetric trimmed-mean exclusion (TME),Trimmed means are classical robust statistics; use as an MI exclusion rule not found,"Incremental, theory-motivated variant; not claimed as a general defense"
+Comparison of exclusion heuristics with DP learners at matched utility,DP-vs-empirical comparisons exist for neural models (Jayaraman & Evans 2019); not found for exclusion ensembles on financial tabular data,New comparison within the scope of this benchmark

@@ -1,0 +1,19 @@
+Arch,Rule,AUC down,AUC up,TPR@1% down,TPR@1% up,Strongest attack,Max AUC,Max TPR@1%
+HGB,MCE,1,0,0,1,LiRA-offline,0.613,0.0731
+HGB,HCE,1,0,0,1,LiRA-offline,0.613,0.0725
+HGB,CDE,5,1,5,0,LiRA-offline,0.594,0.0279
+HGB,KLD,6,1,5,0,LiRA-offline,0.584,0.0240
+HGB,TME,5,1,5,0,LiRA-offline,0.599,0.0287
+HGB,Rounded,4,0,7,0,Shadow-GBM,0.593,0.0368
+HGB,Label,6,1,7,0,LiRA-offline,0.516,0.0229
+HGB,Oracle,7,1,5,2,Shadow-LR,0.517,0.0217
+HGB,OracleR2,7,1,7,0,Shadow-LR,0.515,0.0167
+RF,MCE,4,1,0,5,LiRA-online,0.664,0.0886
+RF,HCE,4,1,0,5,LiRA-online,0.664,0.0885
+RF,CDE,7,1,5,0,LiRA-offline,0.604,0.0248
+RF,KLD,7,1,4,0,LiRA-offline,0.578,0.0242
+RF,TME,5,1,7,0,LiRA-offline,0.641,0.0256
+RF,Rounded,4,0,7,0,LiRA-naive,0.646,0.0190
+RF,Label,7,0,7,0,LiRA-offline,0.517,0.0265
+RF,Oracle,7,1,4,1,Shadow-GBM,0.966,0.7141
+RF,OracleR2,8,0,7,0,Shadow-GBM,0.544,0.0193

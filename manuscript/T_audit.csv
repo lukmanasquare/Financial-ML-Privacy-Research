@@ -1,0 +1,13 @@
+ID,Finding (version 1 code / manuscript / 2025 report),Consequence,Correction in version 2
+A1,"Attacks limited to population-level confidence, loss and a linear shadow classifier",Leakage concentrated in few records is not measured; defense rankings may not survive stronger attacks,"Eight attacks incl. offline/online LiRA with 16 shadow ensembles, non-linear shadow GBM, label-only gap"
+A2,Thresholds (advantage and TPR@1%) chosen on the evaluation ROC,Optimistic attack metrics,Retained for comparability and labelled optimistic; AUC (threshold-free) used for inference
+A3,One-hot vocabulary built on the full dataset (pd.get_dummies before splitting),"Transductive preprocessing; minor, but violates train/evaluation separation",Vocabulary fitted on a disjoint public reference partition; imputation and scaling fitted within each constituent
+A4,Utility measured on the same non-members used as attack negatives,Conflates evaluation roles,Separate held-out test set used only for utility
+A5,Three seeds; only descriptive means and SDs; no multiplicity control,Unquantified uncertainty; risk of over-reading small differences,"10 seeds (main grid), paired tests, bootstrap CIs, BH and Holm corrections, within-game DeLong tests"
+A6,No formal privacy comparator; no oracle bound,Cannot judge whether exclusion is competitive,"DP-LR (objective perturbation) and DP-RDT (random decision trees) epsilon sweeps; MIAShield-style oracle"
+A7,HCE results identical to MCE in all 27 random-forest rows (9 runs x 3 attacks),Calibration multiplier rarely changes the excluded model,Reported explicitly; explained in Section 4.2
+A8,"2025 report describes KLD as comparing against member and non-member reference distributions, but the code compares each model with the ensemble consensus",Report/code mismatch,Code behaviour adopted and documented
+A9,"2025 MCE code comment says 'exclude the model with the lowest confidence' while the code excludes the highest (argmax)",Documentation error,Behaviour (argmax) adopted and documented
+A10,"2025 HCE calibration (ECE) computed on the same non-member loader later used for evaluation",Evaluation data reused by the defense,Separate defender calibration set disjoint from all evaluation records
+A11,"Version-1 manuscript attributes mechanism explanations without measuring which constituent is excluded",Untested mechanism claims,Owner identity recorded; owner-exclusion rates measured (Section 5.4)
+A12,Timing covered ensemble fitting plus prediction only,Defense overhead not isolated,Separate timing of output-rule application and attacker shadow cost

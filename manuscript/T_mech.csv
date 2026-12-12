@@ -1,0 +1,7 @@
+Rule,Owner excl. (typical),Owner excl. (atypical),TPR@1% typical,TPR@1% atypical,Atypical share of hits
+Mean,-,-,0.0248,0.2811,0.686
+MCE,0.594,0.077,0.0207,0.3371,0.757
+HCE,0.593,0.077,0.0187,0.3261,0.766
+CDE,0.274,0.948,0.0207,0.0056,0.044
+KLD,0.402,0.935,0.0199,0.0040,0.036
+TME,0.615,0.987,0.0207,0.0092,0.076
