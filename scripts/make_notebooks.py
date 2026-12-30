@@ -12,12 +12,6 @@ Research:
 Author:
     Lukman Adefowope Adeyemi
 
-Associated Publication:
-    https://ijbds.com/index.php/journal/article/view/144
-
-Article DOI:
-    https://doi.org/10.63084/algora.v3i1.144
-
 Usage:
     python scripts/make_notebooks.py
     python scripts/make_notebooks.py --no-exec
