@@ -10,7 +10,7 @@
 **Volume:** 3  
 **Issue:** 1  
 **Pages:** 273–316  
-**Scheduled Publication Date:** December 31, 2026  
+**Publication Date:** December 31, 2026  
 
 **ORCID:** [0009-0004-0741-8175](https://orcid.org/0009-0004-0741-8175)
 
@@ -666,7 +666,7 @@ For author-contribution information and research disclosures, refer to the accom
 
 **Year:** 2026
 
-**Scheduled Publication Date:** December 31, 2026
+**Publication Date:** December 31, 2026
 
 ### Citation
 
