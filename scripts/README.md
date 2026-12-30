@@ -14,16 +14,15 @@ python scripts/mechanism.py                                 # owner-exclusion an
 python scripts/analyze.py                                   # tables/ and figures/
 ```
 
-To rebuild the manuscript and documents:
+To rebuild the documents:
 
 ```bash
 python scripts/verify_references.py    # needs network access
 python scripts/format_references.py    # needs network access
 python scripts/check_citations.py
 python scripts/make_manuscript_tables.py
-python scripts/build_manuscript.py
 python scripts/make_notebooks.py
-python scripts/build_docs.py
+
 ```
 
 | Script | Role |
@@ -36,6 +35,4 @@ python scripts/build_docs.py
 | `format_references.py` | Writes APA-style entries from the verified metadata only |
 | `check_citations.py` | Checks that every in-text citation has a verified reference, and the reverse |
 | `make_manuscript_tables.py` | Builds the compact tables embedded in the manuscript |
-| `build_manuscript.py` | Builds `manuscript/Manuscript_v2.docx` |
 | `make_notebooks.py` | Generates and executes the four notebooks |
-| `build_docs.py` | Builds the technical supplement and the Word versions of `docs/` |
