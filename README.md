@@ -1,327 +1,695 @@
 # Evaluating Membership Inference Risks and Privacy-Preserving Defenses in Machine Learning Models for Financial Operations
 
-Code, results and manuscript for the revised (version 2, December 2026) study.
+### Independent Research Study — December 2026
 
-> **Status.** This is a working paper. It has **not** been peer reviewed or published. The "internal reviews" in `docs/` are simulated reviews written by an AI system, not real peer review. Authorship and contribution statements must be completed and approved by the named author(s) before release.
+**Author:** Lukman Adefowope Adeyemi  
+**Academic Affiliation:** University of Michigan-Dearborn, Michigan, United States  
+**Research Areas:** Machine Learning, Data Security and Privacy, Financial Technology, Statistical Analysis, and Privacy-Preserving Machine Learning  
 
-## Overview
+**Journal:** Algora — Journal of AI, Data Science and Engineering  
+**Volume:** 3  
+**Issue:** 1  
+**Pages:** 273–316  
+**Scheduled Publication Date:** December 31, 2026  
 
-This repository measures how much a binary financial prediction ensemble reveals about whether a given person's record was in its training data (membership inference). It extends the collaborative [CIS545 Improve MCE project](https://github.com/megbry/CIS545-ImproveMCE), which studied image classification, to three public tabular financial datasets.
+**ORCID:** [0009-0004-0741-8175](https://orcid.org/0009-0004-0741-8175)
 
-Each ensemble has E constituent models trained on disjoint partitions. The study compares output rules that decide what the ensemble releases:
-- the plain average;
-- the CIS545 exclusion rules MCE, HCE, CDE and KLD;
-- TME, a trimmed-mean rule added in this study;
-- rounding, label-only release and an oracle reference.
+---
 
-These rules are compared with two differentially private (DP) learners, under eight attacks that include the likelihood-ratio attack (LiRA).
+## Project Overview
 
-Version 1 of this study (the `run.py` package, kept in `legacy_v1/`) was reproduced exactly before any change was made. Version 2 then corrected the problems listed in `docs/audit_report.md`:
-- data leakage between roles;
-- weak attacks;
-- only three seeds;
-- no formal-privacy comparator.
+Machine learning models are increasingly used by financial institutions to support credit risk assessment, loan evaluation, customer analytics, and financial decision-making. However, the predictive outputs of these models may unintentionally disclose sensitive information about the individual records used during model training.
 
-## Repository contents
+Membership inference attacks exploit this vulnerability by attempting to determine whether a particular record was included in a machine learning model's training dataset.
 
-| Path | Purpose |
+This independent research investigates the effectiveness of privacy-preserving mechanisms in mitigating membership inference risks within financial machine learning systems while maintaining predictive performance.
+
+The study extends the methodological foundation established during the Fall 2025 CIS545 collaborative research project, [Improving Model Confidence-Based Exclusion (MCE)](https://github.com/megbry/CIS545-ImproveMCE), at the University of Michigan-Dearborn.
+
+While the original collaborative project investigated ensemble exclusion mechanisms within image classification, the present study extends the investigation to financial machine learning through comprehensive experimentation, statistical evaluation, differential privacy comparisons, and record-level vulnerability analysis.
+
+The research encompasses 375 experimental configurations across three publicly available financial datasets, ten ensemble output mechanisms, eight membership inference attacks, multiple machine learning architectures, and two differentially private learning approaches.
+
+This repository contains the source code, computational notebooks, experimental results, statistical analyses, research documentation, and reproducibility procedures associated with the study.
+
+---
+
+## Research Objectives
+
+The principal objectives of this research are to:
+
+- Investigate membership inference vulnerabilities within financial machine learning models.
+- Evaluate the effectiveness of ensemble exclusion mechanisms against membership inference attacks.
+- Examine privacy exposure under defense-adaptive likelihood-ratio attacks.
+- Compare empirical privacy defenses with differential privacy mechanisms.
+- Investigate the relationship between predictive performance and membership inference exposure.
+- Identify record-level characteristics associated with increased privacy vulnerability.
+- Evaluate the robustness of privacy-preserving mechanisms across model architectures, training sizes, ensemble sizes, and random seeds.
+- Develop practical recommendations for privacy-risk assessment within financial machine learning systems.
+
+---
+
+## Research Contributions
+
+The principal contributions of this independent research include:
+
+### Financial Machine Learning Privacy Evaluation
+
+Extension of ensemble exclusion mechanisms to three publicly available financial datasets representing bank marketing, credit card default prediction, and consumer lending.
+
+### Experimental Reproduction and Methodological Extension
+
+Reproduction of the preliminary financial machine learning benchmark containing 324 experimental result rows, followed by an expanded evaluation incorporating separate data partitions, additional attack mechanisms, and more extensive experimental configurations.
+
+### Defense-Adaptive Membership Inference Evaluation
+
+Implementation and comparative evaluation of eight membership inference attacks, including offline and online Likelihood-Ratio Attacks (LiRA), using 16 shadow ensembles in the principal experimental configurations.
+
+### Trimmed-Mean Exclusion (TME)
+
+Application and evaluation of a symmetric trimmed-mean ensemble exclusion mechanism that removes the most confident and least confident constituent models before aggregating the remaining predictions.
+
+### Majority-Class Anchoring
+
+Investigation of majority-class anchoring as an explanatory mechanism for the differences in membership inference exposure between typical and atypical training records.
+
+### Output-Granularity Vulnerability
+
+Investigation of membership information leakage associated with the numerical granularity of ensemble outputs, including the behavior of idealized constituent exclusion mechanisms.
+
+### Differential Privacy Evaluation
+
+Comparative evaluation of ensemble output mechanisms, model regularization, Differentially Private Logistic Regression (DP-LR), and Differentially Private Random Decision Trees (DP-RDT).
+
+### Statistical and Robustness Evaluation
+
+Application of paired statistical comparisons, confidence intervals, bootstrap estimation, Wilcoxon signed-rank tests, and multiple-testing corrections to evaluate the consistency of experimental findings.
+
+---
+
+## Research Datasets
+
+The experimental investigation utilizes three publicly available financial datasets.
+
+| Dataset | Records Used | Prediction Objective | Source |
+|---|---:|---|---|
+| Bank Marketing | 45,211 | Term deposit subscription | [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/222/bank+marketing) |
+| Default of Credit Card Clients | 30,000 | Credit card default prediction | [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) |
+| Lending Club | 30,000 | Loan repayment and charge-off prediction | [Kaggle](https://www.kaggle.com/datasets/wordsforthewise/lending-club) |
+
+### Dataset Preparation
+
+The datasets undergo preprocessing procedures appropriate to their respective prediction objectives.
+
+- **Bank Marketing:** Removal of call duration to exclude information unavailable before customer contact.
+- **Credit Card Clients:** Removal of customer identification variables and preparation of credit-related predictors.
+- **Lending Club:** Selection of resolved loans, deterministic sampling, and preparation of loan repayment classification outcomes.
+
+Categorical feature encoding and differential privacy scaling parameters are derived from a separate public reference partition.
+
+Dataset acquisition instructions, preprocessing procedures, source references, and SHA-256 checksums are available in:
+
+[Data Preparation and Documentation](data/README.md)
+
+Raw datasets are not redistributed through this repository.
+
+---
+
+## Experimental Methodology
+
+The experimental framework evaluates membership inference exposure in partitioned machine learning ensembles.
+
+Each ensemble consists of constituent models trained on disjoint training partitions. The principal experimental configuration uses five constituent models, with 1,000 training records per constituent.
+
+The experimental design separates the following data partitions:
+
+- Candidate membership evaluation pool.
+- Public reference data.
+- Defender calibration data.
+- Attacker calibration data.
+- Independent predictive performance test data.
+
+The principal experiments evaluate three financial datasets across ten random seeds, with additional experiments examining architectural robustness, training partition size, ensemble size, and differential privacy parameters.
+
+### Machine Learning Models
+
+The following machine learning architectures are evaluated:
+
+| Model | Description |
 |---|---|
-| `src/fmlpriv/` | The library. All experimental logic lives here (see the code guide below). |
-| `scripts/` | Command-line programs that prepare data, run experiment grids, analyse results and build the manuscript |
-| `notebooks/` | Four executed Jupyter notebooks that reproduce the key results from the saved CSVs |
-| `results/` | Raw per-game outputs (CSV shards), merged CSVs, run logs, seed-0 score arrays and mechanism outputs |
-| `tables/` | Analysis tables T1–T12 (`.csv` and `.md`) written by `scripts/analyze.py` |
-| `figures/` | Figures F2–F7 (`.png` and `.pdf`) written by `scripts/analyze.py` |
-| `data/` | `README.md` with download links, file names, checksums and preprocessing. Raw data are not included. |
-| `references/` | Candidate reference list, verification output and formatted reference entries |
-| `manuscript/` | Manuscript source (`part1.md`, `part2.md`), embedded tables and the built `Manuscript_v2.docx` / `.pdf` |
-| `legacy_v1/` | Version-1 script, its original `results.csv`, and the independent re-run |
-| `docs/` | Technical supplement, audit report, simulated reviews with responses, list of experiments not completed, research summary |
-| `requirements.txt` | Pinned Python dependencies |
-| `LICENSE` | MIT License for new code (see Licence below) |
+| RF | Random Forest |
+| LR | Logistic Regression |
+| HGB | Histogram Gradient Boosting |
+| ET | Extra Trees |
+| RF-L25 | Regularized Random Forest with a minimum leaf size of 25 |
+| MLP | Multilayer Perceptron |
+| DP-LR | Differentially Private Logistic Regression |
+| DP-RDT | Differentially Private Random Decision Trees |
 
-Each folder also has its own short `README.md`.
+### Privacy-Preserving Output Mechanisms
 
-## Data acquisition
+The study evaluates ten ensemble output mechanisms.
 
-Download these three files from their original sources and put them in one folder outside the repository, keeping the file names. Check each source's terms before redistributing data.
+| Mechanism | Description |
+|---|---|
+| Mean | Standard ensemble probability averaging |
+| MCE | Model Confidence-Based Exclusion |
+| HCE | Calibration-error-weighted confidence exclusion |
+| CDE | Confidence Deviation-Based Exclusion |
+| KLD | Kullback-Leibler Divergence-Based Exclusion |
+| TME | Trimmed-Mean Exclusion |
+| Rounded | Rounded ensemble probability output |
+| Label | Label-only prediction release |
+| Oracle | Idealized exclusion of the constituent trained on the queried record |
+| OracleR2 | Idealized constituent exclusion with rounded probability outputs |
 
-| Source | Local file name | Outcome (1) |
-|---|---|---|
-| [UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing) | `bank+marketing.zip` | Subscribed to term deposit |
-| [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) | `default+of+credit+card+clients.zip` (or `...clients(1).zip`) | Default next month |
-| [Lending Club accepted loans 2007–2018Q4](https://www.kaggle.com/datasets/wordsforthewise/lending-club) | `accepted_2007_to_2018Q4.csv.gz` | Charged Off (Fully Paid = 0) |
+The oracle mechanisms are included as theoretical comparison references rather than deployable privacy defenses.
 
-The preprocessing follows version 1 exactly:
-- **Bank** uses `bank-full.csv` (45,211 records) and drops call `duration`, which is only known after the call.
-- **Card** reads the XLS with header row 1 and drops `ID` (30,000 records).
-- **Lending Club** reads 100,000-row chunks and keeps only Fully Paid and Charged Off loans. It takes a 4% sample per chunk (seed 42), then draws 30,000 records (seed 42). `issue_d` is dropped.
+### Membership Inference Attacks
 
-SHA-256 checksums of the raw and processed files are in [`data/README.md`](data/README.md). Unlike version 1, one-hot encoding is fitted only on a public reference partition (see Experimental design).
+The following attack mechanisms are implemented to evaluate membership inference exposure.
 
-## Installation
+| Attack | Description |
+|---|---|
+| Confidence | Prediction confidence-based membership inference |
+| Loss | True-label probability-based membership inference |
+| Gap | Prediction correctness-based membership inference |
+| Shadow-LR | Logistic Regression shadow-model attack |
+| Shadow-GBM | Gradient Boosting shadow-model attack |
+| LiRA-Naive | Non-adaptive likelihood-ratio attack |
+| LiRA-Offline | Offline likelihood-ratio attack |
+| LiRA-Online | Online likelihood-ratio attack |
 
-Tested on Windows 11 with:
-- Python 3.15.2;
-- numpy 2.5.5, pandas 3.1.2, scikit-learn 1.9.1, scipy 1.18.1, matplotlib 3.11.2;
-- python-docx 1.2.0, xlrd 2.0.2, nbformat 5.11.1, nbclient 0.11.0, ipykernel 7.4.0.
+The defense-adaptive evaluation applies the corresponding privacy-preserving output mechanism to both the target ensemble and its shadow ensembles.
+
+### Experimental Configurations
+
+| Experiment | Configurations | Research Focus |
+|---|---:|---|
+| Main Experiments | 90 | Principal model architectures, datasets, seeds, and output mechanisms |
+| Architectural Robustness | 45 | Additional machine learning architectures |
+| Differential Privacy | 150 | Differentially private learners and privacy budgets |
+| Training-Size Sensitivity | 45 | Constituent training partition sizes |
+| Ensemble-Size Sensitivity | 45 | Number of constituent models |
+| **Total** | **375** | **Comprehensive experimental evaluation** |
+
+### Evaluation Metrics
+
+Membership inference exposure and predictive performance are evaluated using:
+
+- Membership inference ROC-AUC.
+- Membership inference attack advantage.
+- True-positive rate at 1% false-positive rate.
+- True-positive rate at 0.1% false-positive rate.
+- Predictive ROC-AUC.
+- Classification accuracy.
+- Brier score.
+- Constituent exclusion rate.
+- Computational performance.
+
+The statistical evaluation incorporates paired comparisons, confidence intervals, bootstrap confidence intervals, Wilcoxon signed-rank tests, Holm multiple-testing corrections, and Benjamini-Hochberg false-discovery-rate adjustments.
+
+---
+
+## Project Dependencies
+
+The computational dependencies and version specifications associated with the reported experiments are documented in:
+
+[requirements.txt](requirements.txt)
+
+The principal Python libraries include:
+
+```text
+numpy
+pandas
+scikit-learn
+scipy
+matplotlib
+python-docx
+xlrd
+nbformat
+nbclient
+ipykernel
+```
+
+These libraries support data preparation, machine learning, statistical analysis, visualization, computational notebook execution, and research documentation.
+
+### Environment Setup
+
+Create a Python virtual environment:
 
 ```bash
 python -m venv .venv
-# Windows PowerShell:
+```
+
+Activate the environment on Windows PowerShell:
+
+```powershell
 .venv\Scripts\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
+```
+
+For macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the project dependencies:
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-`diffprivlib` is not used, because it failed to import with scikit-learn 1.9. The two DP learners are implemented from their papers in `src/fmlpriv/models.py`.
+The differential privacy learners are implemented within the research codebase.
 
-## Running the experiments
+---
 
-All commands run from the repository root.
+## Project Files
+
+### Data Preparation Files
+
+These files support financial dataset acquisition, preprocessing, feature encoding, and preparation of the experimental datasets.
+
+- [Data Documentation](data/README.md)
+- [Dataset Loading and Feature Encoding](src/fmlpriv/data.py)
+- [Data Preparation Script](scripts/prepare_data.py)
+
+### Machine Learning Model Files
+
+These files contain the machine learning architectures, constituent model configurations, feature scaling procedures, and differential privacy implementations.
+
+- [Machine Learning Models](src/fmlpriv/models.py)
+- [Experimental Framework](src/fmlpriv/experiment.py)
+
+### Privacy-Preserving Defense Files
+
+These files implement the ensemble aggregation and exclusion mechanisms evaluated throughout the research.
+
+The implementations include standard ensemble averaging, MCE, HCE, CDE, KLD, TME, rounded probability release, label-only release, and idealized constituent exclusion mechanisms.
+
+- [Privacy-Preserving Defense Implementations](src/fmlpriv/defenses.py)
+
+### Membership Inference Attack Files
+
+These files implement the confidence-based, loss-based, correctness-based, shadow-model, and likelihood-ratio membership inference attacks.
+
+- [Membership Inference Attack Implementations](src/fmlpriv/attacks.py)
+
+### Experimental Execution Files
+
+These files define and execute the principal experimental configurations, architectural robustness experiments, differential privacy evaluations, and sensitivity analyses.
+
+- [Experimental Framework](src/fmlpriv/experiment.py)
+- [Experiment Execution Script](scripts/run_experiments.py)
+
+### Statistical Analysis Files
+
+These files implement the statistical procedures used to compare membership inference exposure and predictive utility across the evaluated privacy-preserving mechanisms.
+
+- [Statistical Analysis Functions](src/fmlpriv/stats.py)
+- [Experimental Results Analysis](scripts/analyze.py)
+
+### Majority-Class Anchoring and Mechanism Analysis
+
+These files support the investigation of record typicality, constituent exclusion behavior, and the redistribution of membership inference exposure.
+
+- [Mechanism Analysis Script](scripts/mechanism.py)
+- [Constituent Exclusion Results](results/mechanism_owner_hits.csv)
+- [Membership Inference Mechanism Results](results/mechanism_lira_hits.csv)
+
+### Computational Notebooks
+
+The computational notebooks provide an interactive representation of the experimental findings, statistical evaluations, and reproducibility procedures.
+
+| Notebook | Research Focus |
+|---|---|
+| [01_reproduce_v1.ipynb](notebooks/01_reproduce_v1.ipynb) | Reproduction of the preliminary financial machine learning benchmark |
+| [02_main_results.ipynb](notebooks/02_main_results.ipynb) | Membership inference evaluation and predictive utility analysis |
+| [03_robustness_dp.ipynb](notebooks/03_robustness_dp.ipynb) | Architectural robustness, sensitivity analysis, and differential privacy |
+| [04_statistics_mechanism.ipynb](notebooks/04_statistics_mechanism.ipynb) | Statistical comparisons, majority-class anchoring, and constituent exclusion analysis |
+
+Notebook generation and execution:
+
+- [Computational Notebook Generation Script](scripts/make_notebooks.py)
+- [Computational Notebook Documentation](notebooks/README.md)
+
+### Experimental Results
+
+The experimental results directory contains the recorded membership inference metrics, predictive performance measurements, diagnostic outputs, and experimental execution logs.
+
+- [Experimental Results Directory](results/)
+- [Main Experimental Results](results/main_attacks_merged.csv)
+- [Combined Experimental Results](results/all_attacks_combined.csv)
+- [Training-Size Sensitivity Results](results/size_attacks_merged.csv)
+- [Ensemble-Size Sensitivity Results](results/ensemble_attacks_merged.csv)
+- [Differential Privacy Results](results/dp_attacks_merged.csv)
+
+### Research Tables
+
+The research tables contain the quantitative findings associated with the experimental evaluation, including membership inference exposure, predictive utility, statistical comparisons, differential privacy, and mechanism analysis.
+
+- [Research Tables — T1–T12](tables/)
+- [Complete Paired Statistical Comparisons](tables/T6_paired_tests_full.csv)
+
+### Research Figures
+
+The research figures provide visual representations of membership inference exposure, privacy-utility relationships, architectural robustness, and constituent exclusion behavior.
+
+| Figure | Description |
+|---|---|
+| [Figure 2](figures/F2_rf_attack_auc_heatmap.png) | Random Forest membership inference ROC-AUC heatmap |
+| [Figure 3 — Bank](figures/F3_roc_lira_Bank.png) | Likelihood-ratio attack ROC curves for Bank Marketing |
+| [Figure 3 — Card](figures/F3_roc_lira_Card.png) | Likelihood-ratio attack ROC curves for Credit Card Clients |
+| [Figure 3 — Lending Club](figures/F3_roc_lira_LendingClub.png) | Likelihood-ratio attack ROC curves for Lending Club |
+| [Figure 4](figures/F4_privacy_utility.png) | Privacy and predictive utility comparison |
+| [Figure 5](figures/F5_robustness.png) | Experimental robustness and sensitivity analysis |
+| [Figure 6](figures/F6_mechanism.png) | Majority-class anchoring and constituent exclusion behavior |
+| [Figure 7](figures/F7_redistribution.png) | Redistribution of membership inference exposure |
+
+Additional figure formats are available in the [Figures Directory](figures/).
+
+### Preliminary Research Benchmark
+
+The preliminary financial machine learning implementation is retained to support experimental reproduction and document the methodological development of the research.
+
+The preliminary benchmark contains 324 experimental result rows.
+
+- [Preliminary Research Implementation](legacy_v1/run_v1.py)
+- [Preliminary Research Directory](legacy_v1/)
+
+### Research Manuscript
+
+The research manuscript presents the theoretical foundation, related literature, experimental methodology, statistical findings, privacy-utility analysis, research limitations, and conclusions.
+
+- [Research Manuscript Directory](manuscript/)
+- [Research Manuscript PDF](manuscript/Manuscript_v2.pdf)
+
+### Research Documentation and References
+
+Additional technical documentation and bibliographic resources are available in the following directories:
+
+- [Technical Documentation](docs/)
+- [Research References](references/)
+- [Project Dependencies](requirements.txt)
+- [Software License](LICENSE)
+
+---
+
+## Key Research Findings
+
+The principal Random Forest evaluation encompasses three financial datasets and ten random seeds, resulting in 30 paired experimental configurations.
+
+### Membership Inference Exposure
+
+| Output Mechanism | LiRA-Online AUC | TPR at 1% FPR |
+|---|---:|---:|
+| Mean | 0.691 | 6.9% |
+| MCE | 0.664 | 7.5% |
+| HCE | 0.664 | 7.5% |
+| CDE | 0.569 | 1.9% |
+| KLD | 0.544 | 1.8% |
+| TME | 0.611 | 2.0% |
+| Rounded | 0.618 | 1.7% |
+| Label | 0.517 | 2.5% |
+| Oracle | 0.521 | 1.6% |
+| OracleR2 | 0.523 | 1.7% |
+
+### Model Confidence-Based Exclusion
+
+MCE reduced average-case membership inference ROC-AUC from 0.691 to 0.664.
+
+However, membership inference exposure at a 1% false-positive rate increased from 6.9% to 7.5%.
+
+This increase occurred across all 30 paired Random Forest experimental configurations, demonstrating that improvements in average-case attack metrics do not necessarily translate into improved protection for vulnerable training records.
+
+### Majority-Class Anchoring
+
+The mechanism analysis identified differences in constituent exclusion behavior between typical and atypical training records.
+
+MCE excluded the constituent trained on a queried record in:
+
+- 59.4% of typical training records.
+- 7.7% of atypical training records.
+
+These findings provide an explanation for the increased exposure of atypical records under confidence-based exclusion.
+
+### Deviation-Based and Trimmed-Mean Defenses
+
+CDE, KLD, and TME reduced membership inference exposure under LiRA-Online to approximately 2% at a 1% false-positive rate, with a predictive ROC-AUC reduction of at most 0.006 in the reported Random Forest comparisons.
+
+The evaluation also identified trade-offs involving confidence-based membership inference attacks.
+
+### Output-Granularity Vulnerability
+
+The idealized oracle exhibited membership information leakage through the numerical granularity of its released predictions.
+
+Although its LiRA-Online ROC-AUC was close to chance, the Shadow-GBM attack achieved an ROC-AUC of approximately 0.966.
+
+Rounding the oracle outputs substantially reduced this observed vulnerability.
+
+### Differential Privacy and Predictive Utility
+
+Model regularization and differential privacy mechanisms demonstrated substantial reductions in membership inference exposure across the evaluated configurations.
+
+The results highlight the importance of considering both empirical membership inference measurements and formal privacy properties when evaluating financial machine learning systems.
+
+### Research Conclusion
+
+The experimental findings demonstrate that membership inference defenses should not be evaluated exclusively through average-case attack metrics.
+
+A comprehensive privacy evaluation should consider defense-adaptive attacks, low-false-positive exposure, record-level vulnerability, predictive utility, and the formal privacy properties of the underlying learning mechanisms.
+
+Complete statistical results and experimental comparisons are available in the research manuscript, computational notebooks, research tables, and figures.
+
+---
+
+## Running the Experiments
+
+All commands should be executed from the root directory of the repository.
+
+### 1. Dataset Acquisition
+
+Download the following datasets from their original sources and place them in a separate raw data directory:
+
+```text
+bank+marketing.zip
+default+of+credit+card+clients.zip
+accepted_2007_to_2018Q4.csv.gz
+```
+
+### 2. Data Preparation
 
 ```bash
-# 1. Prepare data (writes data/processed/*.csv.gz and manifest.json with checksums)
-python scripts/prepare_data.py --raw <folder with the three raw files>
+python scripts/prepare_data.py --raw "<raw data folder>"
+```
 
-# 2. Quick check: one game, Card, seed 0, RF, 4 shadows (quick check)
+### 3. Initial Experimental Verification
+
+```bash
 python scripts/run_experiments.py --grid smoke
+```
 
-# 3. Full grids. --part i/n splits a grid into n shards that can run in parallel.
-python scripts/run_experiments.py --grid main --save-scores --part 0/4   # also 1/4, 2/4, 3/4
-python scripts/run_experiments.py --grid arch --part 0/3                 # also 1/3, 2/3
-python scripts/run_experiments.py --grid dp --part 0/2                   # also 1/2
-python scripts/run_experiments.py --grid size --part 0/2                 # also 1/2
-python scripts/run_experiments.py --grid ensemble --part 0/2             # also 1/2
+### 4. Main Experimental Evaluation
 
-# 4. Mechanism test, then all tables and figures
+```bash
+python scripts/run_experiments.py --grid main --save-scores
+```
+
+### 5. Architectural Robustness
+
+```bash
+python scripts/run_experiments.py --grid arch
+```
+
+### 6. Differential Privacy Evaluation
+
+```bash
+python scripts/run_experiments.py --grid dp
+```
+
+### 7. Training-Size Sensitivity
+
+```bash
+python scripts/run_experiments.py --grid size
+```
+
+### 8. Ensemble-Size Sensitivity
+
+```bash
+python scripts/run_experiments.py --grid ensemble
+```
+
+The experimental framework also supports parallel execution through partitioned experiment grids.
+
+For example:
+
+```bash
+python scripts/run_experiments.py --grid main --save-scores --part 0/4
+```
+
+The remaining partitions can be executed using `1/4`, `2/4`, and `3/4`.
+
+### 9. Mechanism Analysis
+
+```bash
 python scripts/mechanism.py
+```
+
+### 10. Statistical Analysis and Visualization
+
+```bash
 python scripts/analyze.py
 ```
 
-Runs are resumable, because each finished game is appended to the CSV and skipped on restart. On one CPU core, one game takes about:
-- 45–60 s for RF and HGB;
-- about 90 s for MLP;
-- about 6 s for DP-RDT.
+### 11. Computational Notebook Generation
 
-The full set of 375 games was run on an AMD Ryzen 7 5825U laptop processor using parallel shards. Logs are in `results/logs/`.
-
-| Grid | Games | What varies |
-|---|---|---|
-| `main` | 90 | 3 datasets × 10 seeds × {RF, LR, HGB}; all 10 output rules |
-| `arch` | 45 | 3 datasets × 5 seeds × {ET, RF-L25, MLP}; all 10 output rules |
-| `dp` | 150 | 3 datasets × 5 seeds × DP-LR (ε = 0.5, 1, 2, 4, 8, 16) and DP-RDT (ε = 1, 4, 16, 64); rules Mean, MCE, KLD |
-| `size` | 45 | RF, constituent size m ∈ {250, 500, 2000}, 5 seeds; six rules |
-| `ensemble` | 45 | RF, ensemble size E ∈ {3, 7, 10}, 5 seeds; six rules |
-
-## Experimental design (one "game")
-
-A game is one combination of dataset, seed, architecture, ensemble size E (default 5), constituent size m (default 1,000) and number of shadow ensembles K (default 16). The dataset is randomly permuted, with seed `10000 × dataset index + seed`, and split into disjoint blocks:
-
-| Block | Size | Use |
-|---|---|---|
-| Candidate pool | 2 × E × m (10,000 by default) | Half are target members, split into E partitions of m. The other half are non-members. |
-| Public reference | 2,000 | One-hot vocabulary and DP scaling bounds only |
-| Defender calibration | 2,000 | Expected calibration error (ECE) for HCE on the target |
-| Attacker calibration | 2,000 | ECE for HCE on the attacker's shadows |
-| Test | up to 5,000 | Predictive utility only; never seen by attacks |
-
-The attacker trains K = 16 shadow ensembles, each on a fresh random half of the candidate pool. Every candidate is therefore "in" about 8 shadows and "out" of about 8 (the LiRA online setting). Every shadow-based attack applies the same output rule to its shadows as the target does (defense-adaptive). `LiRA-naive` deliberately does not, to show how much adaptivity matters.
-
-## Code guide
-
-### `src/fmlpriv/data.py`: loading and encoding
-
-| Function or class | Role |
-|---|---|
-| `load_bank(raw)` | Opens `bank+marketing.zip` → `bank.zip` → `bank-full.csv`, sets `y` = subscribed, drops `duration` |
-| `load_card(raw)` | Opens the card zip (either file name), reads the XLS with header row 1, drops `ID` |
-| `load_lendingclub(raw)` | Chunked read of the selected Lending Club columns, keeps resolved loans, does the 4% + 30,000 seeded sample, sets `y` = Charged Off, drops `issue_d` |
-| `prepare_all(raw, out)` | Runs the three loaders and writes deterministic gzip CSVs (`mtime 0`, so the checksums are stable) |
-| `load_processed(proc, name)` | Reads a processed CSV and returns features, labels, and the categorical and numeric column lists |
-| `Encoder` | One-hot encoder whose vocabulary is fitted **only** on the public reference block. Numeric NaNs are kept and imputed inside each model. |
-
-### `src/fmlpriv/models.py`: constituent models and DP learners
-
-| Function or class | Role |
-|---|---|
-| `make_model(name, seed, scaler)` | Builds one constituent:<br>• `RF`: 50 trees, min leaf 1<br>• `RF-L25`: min leaf 25<br>• `ET`: extra trees<br>• `HGB`: histogram gradient boosting, 100 iterations<br>• `LR`: standardised logistic regression<br>• `MLP`: 64-64 network<br>• `DP-LR-<ε>` and `DP-RDT-<ε>` |
-| `PublicScaler` | Median-imputes, standardises and clips to ±3 SD using public-reference statistics. `unit()` also scales rows to L2 norm ≤ 1, as objective perturbation requires. |
-| `DPLogisticRegression` | Objective perturbation for L2-regularised logistic regression (Chaudhuri, Monteleoni & Sarwate, 2011, Algorithm 2), with λ = 0.01. It adds a random linear term with Gamma-distributed norm, then solves with L-BFGS. |
-| `DPRandomDecisionTrees` | Random decision trees (Jagannathan et al.): 10 trees of depth 5 with data-independent splits. Leaf class counts get Laplace(T/ε) noise. |
-
-Constituents train on disjoint partitions, so an ensemble of ε-DP constituents is ε-DP for any one record (parallel composition). The DP code follows the papers and was checked against their noise scales, but it has **not** been independently audited (`docs/incomplete_experiments.md`).
-
-### `src/fmlpriv/defenses.py`: output rules
-
-`P` is an (n × E) matrix of positive-class probabilities. `apply(P, method, ece_vec, owner)` returns the released probability and the index of the excluded constituent (−1 if none). For MCE, CDE, HCE and TME, confidence is measured toward the majority-vote class (`majority_conf`).
-
-| Rule | What is released |
-|---|---|
-| Mean | Average of all E probabilities |
-| MCE | Average after removing the constituent with the highest majority-class confidence |
-| HCE | As MCE, but confidence is multiplied by (1 + ECE) of that constituent |
-| CDE | Average after removing the constituent furthest from the mean majority-class confidence |
-| KLD | Average after removing the constituent with the largest Bernoulli KL divergence from the ensemble mean |
-| TME | **New in this study.** Removes both the most and the least confident constituent, then averages the rest (a trimmed mean). |
-| Rounded | Mean rounded to 1 decimal place |
-| Label | Hard label only (0 or 1) |
-| Oracle | Removes the constituent that actually trained the record. This needs membership knowledge, so it is an unattainable reference. |
-| OracleR2 | Oracle rounded to 2 decimals, which closes the averaging-granularity side channel described in Section 4.4 |
-
-Other functions:
-- `ece(p, y, bins=10)` computes the confidence-based expected calibration error.
-- `_drop(P, idx)` averages without one column.
-
-### `src/fmlpriv/attacks.py`: membership-inference attacks
-
-All scores are oriented so that a larger value means "member". The attacker knows each candidate's true label.
-
-| Attack | Score |
-|---|---|
-| Confidence | max(p, 1 − p) |
-| Loss | Probability assigned to the true label |
-| Gap | 1 if the prediction is correct, else 0 (label-only) |
-| Shadow-LR | Logistic regression trained on 4 shadows' released outputs. It uses 7 features (`features()`): probability, confidence, true-label probability, log loss, correctness, label, and logit. |
-| Shadow-GBM | Same features, with a gradient-boosting attack model |
-| LiRA-offline | One-sided z-score of the target's logit against the shadows where the record was **out** |
-| LiRA-online | Gaussian likelihood ratio, in-shadows vs out-shadows. It uses per-record means and globally pooled variances (Carlini et al., 2022). |
-| LiRA-naive | LiRA-online computed on **undefended** shadows (non-adaptive baseline) |
-
-Helper functions:
-- `phi()` is the clipped logit of the true-label probability.
-- `lira()` runs the likelihood-ratio test.
-- `run_attacks()` runs all eight attacks.
-- `attack_metrics()` returns AUC, advantage, TPR at 1% FPR and TPR at 0.1% FPR.
-
-### `src/fmlpriv/stats.py`: statistics
-
-| Function | Role |
-|---|---|
-| `paired_summary(d)` | For paired differences across games, returns:<br>• the mean;<br>• t-interval and 10,000-sample bootstrap interval;<br>• paired t-test and Wilcoxon signed-rank p-values;<br>• the number of positive and negative games. |
-| `holm(p)` / `bh(p)` | Holm family-wise and Benjamini–Hochberg false-discovery-rate adjustment |
-| `delong_paired(y, s1, s2)` | Paired DeLong test for two AUCs on the same records. Reported only as a descriptive within-game count. |
-
-### `src/fmlpriv/experiment.py`: one game
-
-| Function | Role |
-|---|---|
-| `run_game(...)` | Runs one game:<br>1. Builds the partitions and fits the encoder and scaler on the reference block.<br>2. Trains the target ensemble and computes per-constituent ECE.<br>3. Trains K shadow ensembles.<br>4. For every output rule, computes released outputs and runs all attacks.<br>5. Computes utility (predictive AUC, accuracy, Brier score), timing, DeLong vs Mean, and mechanism diagnostics such as how often the excluded constituent is the record's owner.<br>Returns attack rows and diagnostic rows. With `save_scores`, it saves every record-level score to `.npz`. |
-| `_fit_ensemble(...)` | Trains E constituents on their partitions and predicts on the requested blocks |
-
-### `scripts/`: command-line programs
-
-| Script | Role | Writes |
-|---|---|---|
-| `prepare_data.py` | Runs `prepare_all` and records SHA-256 of raw and processed files | `data/processed/*.csv.gz`, `manifest.json` |
-| `run_experiments.py` | Defines the grids (`smoke`, `main`, `arch`, `dp`, `size`, `ensemble`) and runs them with `--part i/n` sharding and resume | `results/<grid>[.partXofN]_attacks.csv`, `_diagnostics.csv`, `results/scores/*.npz` |
-| `mechanism.py` | Rebuilds the 30 main RF target ensembles with the same random stream. It labels each member typical or atypical (whether its label agrees with the E − 1 constituents that did not train on it) and measures how often each rule excludes the record's owner. It also measures LiRA hits by typicality from the seed-0 scores. | `results/mechanism_owner_hits.csv`, `mechanism_lira_hits.csv` |
-| `analyze.py` | Merges shards. Builds tables T1–T12, including the paired tests: 153 per architecture, with Holm and BH. Draws figures F2–F7. | `results/*_merged.csv`, `tables/`, `figures/` |
-| `verify_references.py` | Checks each candidate reference against Crossref (DOIs), DataCite/arXiv, or the official page. Needs network access; no personal data is sent. | `references/verified_references.csv` |
-| `format_references.py` | Formats APA entries using only the metadata returned by the verifying source, and applies documented corrections | `references/references.csv` |
-| `check_citations.py` | Cross-checks in-text citations against the verified list | `manuscript/cited_keys.txt` |
-| `make_manuscript_tables.py` | Derives the compact manuscript tables from `tables/` | `manuscript/T_*.csv` |
-| `build_manuscript.py` | Assembles the manuscript text, tables, figures and references into Word, numbering tables and figures automatically | `manuscript/Manuscript_v2.docx` |
-| `make_notebooks.py` | Generates and executes the four notebooks (about 2 minutes) | `notebooks/*.ipynb` |
-| `build_docs.py` | Builds the technical supplement from `docs/appendix_src.md` and converts the docs to Word | `docs/*.md`, `docs/*.docx` |
-
-The manuscript PDF was exported from the `.docx` with Microsoft Word.
-
-### `notebooks/`
-
-| Notebook | What it shows |
-|---|---|
-| `01_reproduce_v1.ipynb` | Compares the version-1 `results.csv` with the re-run. Predictive metrics match exactly; attack AUC matches within 5.9e-5. HCE equals MCE in 27 of 27 RF rows. |
-| `02_main_results.ipynb` | Main attack and utility tables. Re-runs Card / seed 0 / RF live and confirms the stored numbers (maximum difference 0.0). |
-| `03_robustness_dp.ipynb` | Training-size, ensemble-size and DP ε sweeps |
-| `04_statistics_mechanism.ipynb` | Paired tests with multiplicity control; owner-exclusion rates by typicality |
-
-### `legacy_v1/run_v1.py`: version-1 benchmark (unchanged)
-
-Kept for reproduction only:
-- `datasets()` loads data;
-- `ece()`, `defend()`, `features()` and `metrics()` are the v1 helpers;
-- the main loops cover 3 datasets × 3 seeds × {RF, LR} × 6 rules × 3 attacks = 324 rows.
-
-Run it with `python legacy_v1/run_v1.py <raw data folder>`.
-
-## Output columns
-
-`results/*_attacks.csv` has one row per game × output rule × attack:
-
-| Column | Meaning |
-|---|---|
-| dataset, seed, arch, E, m, K | Game configuration |
-| n_members, n_nonmembers, n_test | Block sizes |
-| defense, attack | Output rule and attack |
-| attack_auc | Membership ROC-AUC (0.5 = chance) |
-| advantage | Maximum TPR − FPR (optimistic: threshold chosen on the evaluation data) |
-| tpr_at_1pct, tpr_at_01pct | Highest TPR at FPR ≤ 1% and ≤ 0.1% (also optimistic) |
-| predictive_auc, accuracy, brier, test_prevalence | Utility on the held-out test block |
-| fit_seconds, shadow_seconds, attack_seconds, defense_ms_per_1k | Timing: target training, attacker shadow training, attacks, and output rule per 1,000 queries |
-| delong_diff, delong_p | Within-game DeLong comparison with Mean (descriptive only) |
-
-`results/*_diagnostics.csv` has one row per game × output rule:
-- `owner_hit_rate`, with `chance_rate` = 1/E;
-- the mean shift in true-label probability for members and non-members;
-- the overlap of LiRA top-1% sets with Mean;
-- the Spearman rank correlation with Mean;
-- the mean and SD of constituent ECE.
-
-To summarise without re-running:
-
-```python
-import pandas as pd
-r = pd.read_csv('results/main_attacks_merged.csv')
-print(r[r.arch == 'RF'].pivot_table(index='defense', columns='attack', values='attack_auc').round(4))
+```bash
+python scripts/make_notebooks.py
 ```
 
-## Main results (RF, 3 datasets × 10 seeds, from `tables/T3` and `T4a`)
+To generate the notebooks without executing their computational cells:
 
-| Rule | LiRA-online AUC | LiRA-online TPR @ 1% FPR | Strongest attack AUC |
-|---|---:|---:|---:|
-| Mean | 0.691 | 0.069 | 0.693 |
-| MCE | 0.664 | 0.075 | 0.666 |
-| HCE | 0.664 | 0.075 | 0.666 |
-| CDE | 0.569 | 0.019 | 0.604 |
-| KLD | 0.544 | 0.018 | 0.578 |
-| TME | 0.611 | 0.020 | 0.641 |
-| Rounded | 0.618 | 0.017 | 0.647 |
-| Label | 0.517 | 0.025 | 0.521 |
-| Oracle | 0.521 | 0.016 | 0.966 (Shadow-GBM) |
-| OracleR2 | 0.523 | 0.017 | 0.544 |
+```bash
+python scripts/make_notebooks.py --no-exec
+```
 
-These results support three conclusions:
-1. MCE lowers average-case AUC but **raises** low-FPR exposure compared with Mean, in 30 of 30 RF games.
-2. Exact oracle exclusion leaks through output granularity unless it is rounded.
-3. AUC near 0.5 does not by itself establish privacy.
+### 12. Preliminary Benchmark Reproduction
 
-Paired tests, DP results and utility costs are in the manuscript and in `tables/`.
+```bash
+python legacy_v1/run_v1.py "<raw data folder>"
+```
 
-## Reproducibility status and limitations
+---
 
-- Version 1 was re-run from the original files. Predictive metrics matched exactly and attack AUC matched within 5.9e-5. The small differences are consistent with library-version effects; their cause was not isolated.
-- Version 2 is deterministic for a given seed in the stated environment. Other library versions may change numbers slightly (`docs/technical_appendix.md`, S1).
-- Advantage and TPR thresholds are optimistic. Statistical inference uses AUC.
-- LiRA uses 16 shadows with pooled variance, so its results are lower bounds on leakage. RMIA, per-example variances, DP-SGD, temporal and subgroup analyses, and an independent DP audit were **not** run. See `docs/incomplete_experiments.md`.
-- These are small public datasets and models, so the numbers are not production estimates.
+## Research Reproducibility
 
-## Attribution and licence
+The repository provides the computational resources necessary to examine and reproduce the reported experimental findings.
 
-This work builds on the 2025 CIS545 collaborative project [CIS545-ImproveMCE](https://github.com/megbry/CIS545-ImproveMCE), whose authors are listed in the manuscript. MCE originates in MIAShield (Jarin & Eshete, 2023). The MCE, HCE, CDE and KLD rules here are re-implemented for the binary tabular case from that project's definitions.
+Reproducibility resources include:
 
-New code is released under the MIT License (`LICENSE`); the copyright holder is to be confirmed by the author. The licence of the original CIS545 repository could not be determined. Confirm its terms with its authors before reusing derived code. The datasets keep their own terms.
+- Original financial dataset acquisition instructions.
+- Deterministic data preparation procedures.
+- Dataset checksums.
+- Experimental configurations and random seeds.
+- Machine learning model implementations.
+- Privacy-preserving defense implementations.
+- Membership inference attack implementations.
+- Recorded experimental results.
+- Statistical analysis scripts.
+- Computational notebooks.
+- Research tables and figures.
+- Technical documentation.
 
-The version-2 code, analyses and drafts were produced with an AI system (Claude, Anthropic) at the author's direction. This is disclosed in the manuscript. No raw financial data, private documents or model weights are included.
+Reproduction of the preliminary benchmark demonstrated identical predictive performance metrics and a maximum membership inference ROC-AUC difference of approximately 5.9 × 10⁻⁵.
 
-Cite the manuscript by its actual status (unpublished working paper, December 2026). Do not add a DOI or publication date until one exists.
+Minor numerical differences may occur across computing environments and software dependency versions.
 
-## Before making this repository public (author's checklist)
+The principal experimental framework uses fixed random seeds and documented data partitioning procedures to support consistent experimental reproduction.
 
-1. Create the repository under your own GitHub account and keep it private while you review it.
-2. Upload this folder. `.gitignore` already excludes raw and processed data.
-3. Check in a clean environment that `pip install -r requirements.txt` and `--grid smoke` run.
-4. Complete the author-contribution statement in the manuscript and in `docs/`, and fill in the copyright holder in `LICENSE`.
-5. Consider leaving `docs/RFE_section_1_7_research_summary.*` out of a public repository; it is a personal document.
-6. Switch to public only after explicit approval, and record the actual release date.
+---
+
+## Research Limitations
+
+The findings should be interpreted within the scope of the experimental methodology and evaluated datasets.
+
+The study utilizes publicly available financial datasets and does not represent the operational portfolios or production machine learning systems of specific financial institutions.
+
+The likelihood-ratio attack evaluation uses a finite number of shadow ensembles and pooled variance estimates. Additional attack configurations may identify further membership inference exposure.
+
+The differential privacy implementations have not undergone independent implementation-level verification. Their formal guarantees depend on the underlying mathematical assumptions and implementation correctness.
+
+Ensemble exclusion mechanisms do not independently establish formal differential privacy guarantees.
+
+The majority-class anchoring investigation and trimmed-mean evaluation are exploratory contributions that would benefit from further validation using additional datasets and experimental configurations.
+
+Further methodological limitations and directions for future research are discussed in the research manuscript and supporting technical documentation.
+
+---
+
+## Research Background and Acknowledgments
+
+This study represents an independent extension of the Fall 2025 CIS545 collaborative research project, Improving Model Confidence-Based Exclusion (MCE), conducted at the University of Michigan-Dearborn.
+
+The original collaborative project investigated alternative ensemble exclusion mechanisms for mitigating membership inference attacks within image classification.
+
+The present research extends that methodological foundation through financial-data experimentation, defense-adaptive membership inference evaluation, differential privacy comparisons, statistical analysis, record-level vulnerability investigation, and privacy-risk assessment.
+
+The contributions of the original project collaborators are acknowledged and distinguished from the subsequent research contributions associated with the present study.
+
+Original collaborative research repository:
+
+[CIS545-ImproveMCE — University of Michigan-Dearborn](https://github.com/megbry/CIS545-ImproveMCE)
+
+The Model Confidence-Based Exclusion mechanism originates from MIAShield, introduced by Jarin and Eshete (2023).
+
+Additional foundational research and methodological references are documented in the research manuscript and the [References Directory](references/).
+
+---
+
+## Research Author
+
+**Lukman Adefowope Adeyemi**
+
+University of Michigan-Dearborn  
+Michigan, United States
+
+Research interests include:
+
+- Data Science and Machine Learning.
+- Data Security and Privacy.
+- Privacy-Preserving Machine Learning.
+- Financial Machine Learning.
+- Statistical Modeling and Analysis.
+- Responsible Artificial Intelligence.
+
+[ORCID Research Profile](https://orcid.org/0009-0004-0741-8175)
+
+[GitHub Profile](https://github.com/lukmanasquare)
+
+For author-contribution information and research disclosures, refer to the accompanying research manuscript.
+
+---
+
+## Publication and Citation
+
+**Research Title:** Evaluating Membership Inference Risks and Privacy-Preserving Defenses in Machine Learning Models for Financial Operations
+
+**Author:** Lukman Adefowope Adeyemi
+
+**Journal:** Algora — Journal of AI, Data Science and Engineering
+
+**Volume:** 3
+
+**Issue:** 1
+
+**Pages:** 273–316
+
+**Year:** 2026
+
+**Scheduled Publication Date:** December 31, 2026
+
+### Citation
+
+The following bibliographic citation should be used after the official publication details have been confirmed:
+
+Adeyemi, L. A. (2026). Evaluating membership inference risks and privacy-preserving defenses in machine learning models for financial operations. *Algora: Journal of AI, Data Science and Engineering, 3*(1), 273–316.
+
+### Research Repository
+
+https://github.com/lukmanasquare/Financial-ML-Privacy-Research
+
+---
+
+## License
+
+The research software is distributed under the terms specified in the accompanying [MIT License](LICENSE).
+
+The license applies to the original research code covered by the license file. Third-party software, datasets, and materials retain their respective licensing and usage conditions.
+
+The research manuscript remains subject to the applicable publication and copyright terms.
+
+---
+
+## Research Keywords
+
+Membership Inference Attacks, Machine Learning Privacy, Financial Machine Learning, Differential Privacy, Ensemble Learning, Model Confidence-Based Exclusion, Trimmed-Mean Exclusion, Likelihood-Ratio Attacks, Majority-Class Anchoring, Credit Risk, Data Security, Statistical Analysis, Privacy-Preserving Machine Learning, Research Reproducibility.
