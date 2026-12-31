@@ -314,8 +314,8 @@ These files implement the statistical procedures used to compare membership infe
 These files support the investigation of record typicality, constituent exclusion behavior, and the redistribution of membership inference exposure.
 
 - [Mechanism Analysis Script](scripts/mechanism.py)
-- [Constituent Exclusion Results](results/mechanism_owner_hits.csv)
-- [Membership Inference Mechanism Results](results/mechanism_lira_hits.csv)
+- [Constituent Exclusion Results](results%20002/mechanism_owner_hits.csv)
+- [Membership Inference Mechanism Results](results%20002/mechanism_lira_hits.csv)
 
 ### Computational Notebooks
 
@@ -340,7 +340,7 @@ The experimental results directory contains the recorded membership inference me
 - [Experimental Results Directory](results/)
 - [Main Experimental Results](results/main_attacks_merged.csv)
 - [Combined Experimental Results](results/all_attacks_combined.csv)
-- [Training-Size Sensitivity Results](results/size_attacks_merged.csv)
+- [Training-Size Sensitivity Results](results%20002/size_attacks_merged.csv)
 - [Ensemble-Size Sensitivity Results](results/ensemble_attacks_merged.csv)
 - [Differential Privacy Results](results/dp_attacks_merged.csv)
 
