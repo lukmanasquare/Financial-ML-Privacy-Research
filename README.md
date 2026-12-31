@@ -3,20 +3,24 @@
 ### Independent Research Study — December 2026
 
 **Author:** Lukman Adefowope Adeyemi  
+**ORCID:** [0009-0004-0741-8175](https://orcid.org/0009-0004-0741-8175)
 **Academic Affiliation:** University of Michigan-Dearborn, Michigan, United States  
 **Research Areas:** Machine Learning, Data Security and Privacy, Financial Technology, Statistical Analysis, and Privacy-Preserving Machine Learning  
 
 **Journal:** Algora — Journal of AI, Data Science and Engineering  
+
 **Volume:** 3  
+
 **Issue:** 2, 2026 
+
 **Pages:** 36–84  
+
 **Publication Date:** December 31, 2026  
 
 **Publication Link:** https://ijbds.com/index.php/journal/article/view/144
 
-**ORCID:** [0009-0004-0741-8175](https://orcid.org/0009-0004-0741-8175)
-
 **DOI:**  https://doi.org/10.63084/algora.v3i2.144
+
 ---
 
 ## Project Overview
