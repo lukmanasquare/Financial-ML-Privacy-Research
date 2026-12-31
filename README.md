@@ -4,7 +4,6 @@
 
 **Author:** Lukman Adefowope Adeyemi  
 **ORCID:** [0009-0004-0741-8175](https://orcid.org/0009-0004-0741-8175)
-
 **Academic Affiliation:** University of Michigan-Dearborn, Michigan, United States  
 **Research Areas:** Machine Learning, Data Security and Privacy, Financial Technology, Statistical Analysis, and Privacy-Preserving Machine Learning  
 
