@@ -1,0 +1,6 @@
+C:\Users\rajim\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\e6d6306c-8278-424f-8649-88ec7bb8d178\57814a57-b311-4811-a19a-ef8668f4e0b3\scratch-2026-12-02-1d41df\Financial-ML-Privacy-Research\src\fmlpriv\experiment.py:137: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  spearman_lira_vs_mean=float(spearmanr(lir, lir0).statistic),
+C:\Users\rajim\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\e6d6306c-8278-424f-8649-88ec7bb8d178\57814a57-b311-4811-a19a-ef8668f4e0b3\scratch-2026-12-02-1d41df\Financial-ML-Privacy-Research\src\fmlpriv\experiment.py:137: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  spearman_lira_vs_mean=float(spearmanr(lir, lir0).statistic),
+C:\Users\rajim\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\e6d6306c-8278-424f-8649-88ec7bb8d178\57814a57-b311-4811-a19a-ef8668f4e0b3\scratch-2026-12-02-1d41df\Financial-ML-Privacy-Research\src\fmlpriv\experiment.py:137: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  spearman_lira_vs_mean=float(spearmanr(lir, lir0).statistic),
