@@ -8,12 +8,15 @@
 
 **Journal:** Algora — Journal of AI, Data Science and Engineering  
 **Volume:** 3  
-**Issue:** 1  
-**Pages:** 273–316  
+**Issue:** 2, 2026 
+**Pages:** 36–84  
 **Publication Date:** December 31, 2026  
+
+**Publication Link:** https://ijbds.com/index.php/journal/article/view/144
 
 **ORCID:** [0009-0004-0741-8175](https://orcid.org/0009-0004-0741-8175)
 
+**DOI:**  https://doi.org/10.63084/algora.v3i2.144
 ---
 
 ## Project Overview
@@ -656,23 +659,26 @@ For author-contribution information and research disclosures, refer to the accom
 
 **Author:** Lukman Adefowope Adeyemi
 
-**Journal:** Algora — Journal of AI, Data Science and Engineering
+**Journal:** Algora — Journal of AI, Data Science and Engineering  
 
-**Volume:** 3
+**Volume:** 3  
 
-**Issue:** 1
+**Issue:** 2, 2026 
 
-**Pages:** 273–316
+**Pages:** 36–84  
 
-**Year:** 2026
+**Publication Date:** December 31, 2026  
 
-**Publication Date:** December 31, 2026
+**Publication Link:** https://ijbds.com/index.php/journal/article/view/144
+
+**DOI:**  https://doi.org/10.63084/algora.v3i2.144
+
 
 ### Citation
 
 The following bibliographic citation should be used after the official publication details have been confirmed:
 
-Adeyemi, L. A. (2026). Evaluating membership inference risks and privacy-preserving defenses in machine learning models for financial operations. *Algora: Journal of AI, Data Science and Engineering, 3*(1), 273–316.
+Adeyemi, L. A. (2026). Evaluating membership inference risks and privacy-preserving defenses in machine learning models for financial operations. *Algora: Journal of AI, Data Science and Engineering, 3*(2), 36–84. https://doi.org/10.63084/algora.v3i2.144
 
 ### Research Repository
 
